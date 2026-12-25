@@ -78,6 +78,17 @@ export async function readManifestFromZip(
 }
 
 /**
+ * 把新的 manifest JSON 写回 zip（原地更新 zip 对象）
+ */
+export function setManifestInZip(
+  zip: JSZip,
+  manifestPath: string,
+  newManifest: unknown,
+): void {
+  zip.file(manifestPath, JSON.stringify(newManifest, null, 2))
+}
+
+/**
  * 把新的 manifest JSON 写回 zip，生成更新后的整合包 zip
  */
 export async function writeManifestToZip(
@@ -85,7 +96,6 @@ export async function writeManifestToZip(
   manifestPath: string,
   newManifest: unknown,
 ): Promise<Blob> {
-  const json = JSON.stringify(newManifest, null, 2)
-  zip.file(manifestPath, json)
+  setManifestInZip(zip, manifestPath, newManifest)
   return zip.generateAsync({ type: 'blob' })
 }

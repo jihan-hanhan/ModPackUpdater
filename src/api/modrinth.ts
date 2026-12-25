@@ -138,20 +138,24 @@ export async function pickProjectBestMatchingVersion(
   }
 }
 
-/** 合并全项目 MC 版本全集（Phase 2 用） */
+/**
+ * 合并全项目 MC 版本全集（Phase 2 用）
+ * 包含 release / beta / alpha 所有版本类型：
+ * 新 MC 版本刚发布时，很多模组只先发 beta/alpha，不能因此误判为不支持
+ */
 function mergeProjectGameVersions(
   versions: ModrinthVersionApiResponse[],
 ): string[] {
   const set = new Set<string>()
   for (const v of versions) {
-    if (v.version_type !== 'release') continue
     for (const gv of v.game_versions) {
       if (/^\d+\.\d+(\.\d+)?$/.test(gv)) {
         set.add(gv)
       }
     }
   }
-  return Array.from(set).sort(compareMinecraftVersion)
+  // 新版本在前，方便展示
+  return Array.from(set).sort((a, b) => compareMinecraftVersion(b, a))
 }
 
 /** 带并发限制的 promise map */
@@ -251,7 +255,10 @@ export async function enrichModsWithModrinthInfo(
   return { mods, failedCount: failed }
 }
 
-/** Minecraft 版本比较器（降序） */
+/**
+ * Minecraft 版本比较器（标准升序）
+ * a > b 返回正数，a < b 返回负数，相等返回 0
+ */
 export function compareMinecraftVersion(a: string, b: string): number {
   const pa = a.split('.').map((x) => parseInt(x, 10) || 0)
   const pb = b.split('.').map((x) => parseInt(x, 10) || 0)
@@ -259,7 +266,7 @@ export function compareMinecraftVersion(a: string, b: string): number {
   for (let i = 0; i < len; i++) {
     const va = pa[i] ?? 0
     const vb = pb[i] ?? 0
-    if (va !== vb) return vb - va
+    if (va !== vb) return va - vb
   }
   return 0
 }

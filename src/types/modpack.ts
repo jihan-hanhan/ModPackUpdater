@@ -167,6 +167,8 @@ export interface UpdatedModpackResult {
   matchDetails: {
     index: number
     fileName: string
+    /** 更新后的新文件路径（仅 status === 'ok' 时有值） */
+    newFileName?: string
     status: 'ok' | 'no_version_found' | 'dep_mismatch'
     currentGameVersions?: string[]
   }[]

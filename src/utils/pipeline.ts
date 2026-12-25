@@ -196,10 +196,20 @@ export async function finalizeUpdatedPack(
   } = {},
 ) {
   const { generateUpdatedModpackAsync } = await import('./generator')
-  return generateUpdatedModpackAsync(
+  const result = await generateUpdatedModpackAsync(
     pipeline.originalManifest,
     pipeline.type,
     targetResult,
     options,
   )
+  // 将新的 manifest 写回 zip 上下文，确保下载的 zip 与报告一致
+  if (pipeline.zipContext) {
+    const { setManifestInZip } = await import('./zipHandler')
+    setManifestInZip(
+      pipeline.zipContext.zip,
+      pipeline.zipContext.manifestPath,
+      result.newManifest,
+    )
+  }
+  return result
 }

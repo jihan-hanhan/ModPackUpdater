@@ -741,6 +741,82 @@ input[type='password']:focus {
   line-height: 1.8;
 }
 
+/* ============ 迁移目标 / 生成进度 ============ */
+
+.target-row {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.target-col {
+  flex: 1;
+  min-width: 240px;
+}
+.target-col label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.target-col select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease;
+}
+.target-col select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.target-col .hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.loader-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  background: var(--fill-soft);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.loader-badge strong {
+  color: var(--text-strong);
+}
+
+.gen-progress {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  background: var(--fill-soft);
+}
+.gen-progress-text {
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+.gen-progress-text .ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.gen-progress-text .warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.progress-bar-fill.updating {
+  background: var(--warn);
+}
+
 /* ============ 页脚 ============ */
 
 .site-footer {

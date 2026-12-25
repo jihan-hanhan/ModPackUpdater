@@ -56,6 +56,8 @@ export function extractModrinthMods(manifest: ModrinthManifest): ParsedModInfo[]
     // 跳过可选文件（env.client 为 optional 或 unsupported 的）
     if (file.env?.client === 'unsupported') return
     if (file.env?.client === 'optional') return
+    // 跳过被禁用的模组（Modrinth 整合包规范中在文件名后加 .disabled）
+    if (file.path.toLowerCase().endsWith('.disabled')) return
 
     results.push({
       index: i,

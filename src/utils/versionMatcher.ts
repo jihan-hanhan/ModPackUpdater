@@ -49,7 +49,7 @@ export function extractMinecraftVersions(mods: ParsedModInfo[]): string[] {
       }
     }
   }
-  return Array.from(set).sort(compareMinecraftVersion)
+  return Array.from(set).sort((a, b) => compareMinecraftVersion(b, a))
 }
 
 /**
@@ -77,23 +77,11 @@ export function findBestVersions(
   // 收集所有候选 MC 版本
   let candidates = extractMinecraftVersions(mods)
 
-  // 应用版本范围过滤
+  // 应用版本范围过滤（compareMinecraftVersion 为升序：v > x 返回正数）
   if (rangeMin || rangeMax) {
     candidates = candidates.filter((v) => {
-      if (rangeMin && !isVersionInRange(v, rangeMin, rangeMin)) {
-        // rangeMin 自身总是保留
-        if (!isVersionInRange(v, rangeMin, rangeMax || rangeMin)) return false
-      }
-      if (rangeMax && !isVersionInRange(v, rangeMax, rangeMax)) {
-        if (!isVersionInRange(v, rangeMin || rangeMax, rangeMax)) return false
-      }
-      if (rangeMin && rangeMax) {
-        return isVersionInRange(v, rangeMin, rangeMax)
-      } else if (rangeMin) {
-        return compareMinecraftVersion(v, rangeMin) <= 0 // v <= rangeMin (降序里 rangeMin 是较小者)
-      } else if (rangeMax) {
-        return compareMinecraftVersion(v, rangeMax) >= 0
-      }
+      if (rangeMin && compareMinecraftVersion(v, rangeMin) < 0) return false
+      if (rangeMax && compareMinecraftVersion(v, rangeMax) > 0) return false
       return true
     })
   }
