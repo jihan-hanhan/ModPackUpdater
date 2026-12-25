@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue()],
+  base: process.env.VITE_BASE_URL || "/",
   server: {
     port: 5173,
     // CurseForge API 需要代理来绕过浏览器端 CORS
