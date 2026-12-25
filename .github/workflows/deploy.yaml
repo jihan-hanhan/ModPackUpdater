@@ -1,31 +1,48 @@
-name: Deploy Vite site to Pages (Official Action)
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+
+      # ⭐️ 核心：动态计算并注入 VITE_BASE_URL
+      - name: Set Dynamic Base URL
+        run: |
+          # 判断是否是用户主页仓库 (格式为: 用户名.github.io)
+          if [ "${{ github.repository }}" == "${{ github.repository_owner }}.github.io" ]; then
+            # 如果是主页仓库，base 为 /
+            echo "VITE_BASE_URL=/" >> $GITHUB_ENV
+            echo "检测到用户主页仓库，Base URL 设置为: /"
+          else
+            # 如果是普通仓库，base 为 /<仓库名>/
+            echo "VITE_BASE_URL=/${{ github.event.repository.name }}/" >> $GITHUB_ENV
+            echo "检测到普通仓库，Base URL 设置为: /${{ github.event.repository.name }}/"
+          fi
+
+      - name: Install and Build
+        run: |
+          npm ci
+          npm run build
+        # 此时 VITE_BASE_URL 已经存在于环境中，Vite 会自动读取
+
+      - name: Deploy
+        uses: peaceiris/actions-gh-pages@v3
         with:
-          path: './dist'
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: dist
